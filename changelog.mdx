@@ -1,0 +1,158 @@
+---
+title: Changelog
+description: Review the latest updates, new features, and improvements in Squbix to stay informed about platform enhancements.
+---
+
+## Recent Releases
+
+Stay up to date with Squbix's latest improvements. You receive automatic notifications for major releases through your dashboard at `https://dashboard.example.com`. Check the [release notes](/changelog#v2-1-0) for migration details.
+
+<Callout kind="info">
+Subscribe to our RSS feed or email updates to get notified about new versions immediately.
+</Callout>
+
+<Update label="2024-10-15" description="v2.1.0" tags={["feature", "improvement"]}>
+
+## New Features
+
+- Added multi-facility patient search with FHIR R4 resource filtering
+- Introduced role-based dashboard widgets for admins and clinicians
+- Enabled webhook support for real-time audit log notifications
+
+## Improvements
+
+- Enhanced FHIR R4 compliance for patient registration endpoints
+- Optimized billing workflow performance by `>30%`
+- Improved mobile responsiveness for facility switching
+
+## Bug Fixes
+
+- Fixed intermittent audit log export failures
+- Resolved role permission sync issues across facilities
+
+</Update>
+
+<Update label="2024-09-20" description="v2.0.0" tags={["feature", "breaking"]}>
+
+## New Features
+
+- Launched comprehensive clinical documentation module
+- Integrated end-to-end billing workflows with insurance validation
+- Added FHIR R4 bulk export for patient records
+
+## Breaking Changes
+
+- Updated authentication to require scoped JWT tokens
+- Deprecated legacy v1 patient registration API at `/v1/register`
+
+## Bug Fixes
+
+- Corrected multi-facility session timeout handling
+- Fixed security vulnerability in role assignment API (CVE-2024-XXXX)
+
+</Update>
+
+<Update label="2024-08-10" description="v1.5.0" tags={["bugfix", "security"]}>
+
+## Security Updates
+
+- Patched potential XSS in patient search UI
+- Strengthened RBAC enforcement on FHIR resources
+
+## Bug Fixes
+
+- Resolved duplicate patient registration during concurrent submissions
+- Fixed audit log retention policy enforcement
+
+## Improvements
+
+- Added configurable data retention periods for compliance
+
+</Update>
+
+## Upgrade Guide
+
+Follow these steps to upgrade Squbix to the latest version.
+
+<Steps>
+  <Step title="Backup Data" icon="database">
+
+Review your current configuration and back up databases.
+
+````bash
+pg_dump -U user squbix_prod > squbix_backup_$(date +%Y%m%d).sql
+````
+
+  </Step>
+  <Step title="Update Package" icon="package">
+
+Use your package manager to install the new version.
+
+<CodeGroup tabs="npm,yarn">
+````bash
+npm install squbix@latest
+````
+````bash
+yarn add squbix@latest
+````
+</CodeGroup>
+
+  </Step>
+  <Step title="Run Migrations" icon="git-merge">
+
+Execute database migrations.
+
+````bash
+squbix migrate up
+````
+
+  </Step>
+  <Step title="Restart Services" icon="refresh-cw">
+
+Restart your Squbix services.
+
+````bash
+systemctl restart squbix
+````
+
+  </Step>
+</Steps>
+
+## Known Issues and Deprecations
+
+<ExpandableGroup>
+  <Expandable title="Known Issues in v2.1.0" default-open="true">
+
+- Webhook retries may fail under high load (>1000 req/min)
+- Mobile Safari has minor UI glitches in facility switcher (fixed in next patch)
+
+Workaround: Use desktop Chrome for high-volume operations.
+
+  </Expandable>
+  <Expandable title="Deprecated Features">
+
+- Legacy `/v1/patients` endpoint retires on 2024-12-01
+- Basic auth removed in favor of OAuth2 scopes
+
+Migrate using the [authentication guide](/authentication).
+
+  </Expandable>
+</ExpandableGroup>
+
+## Quick Links
+
+<Columns cols={3}>
+  <Card title="v2.1.0 Release Notes" icon="book-open" href="#v2-1-0">
+    Detailed feature breakdown and migration steps.
+  </Card>
+  <Card title="API Changes" icon="code" href="/authentication">
+    Review updated endpoints and breaking changes.
+  </Card>
+  <Card title="Support Forum" icon="message-circle" href="https://forum.example.com/squbix" target="_blank">
+    Discuss issues with the community.
+  </Card>
+</Columns>
+
+<Callout kind="tip">
+Check your dashboard at `https://dashboard.example.com/updates` for personalized upgrade recommendations.
+</Callout>

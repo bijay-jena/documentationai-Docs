@@ -1,0 +1,146 @@
+---
+title: Quickstart Guide
+description: Get started with Squbix by creating an account, setting up your first facility, and performing initial patient registration.
+---
+
+## Prerequisites
+
+<Callout kind="info" title="Before You Begin">
+Ensure you have:
+- A valid email address for account verification
+- Healthcare facility details (name, address, license number)
+- Admin access rights for your organization
+- Modern web browser (Chrome, Firefox, Safari)
+</Callout>
+
+## Create and Verify Your Account
+
+Follow these steps to sign up for Squbix.
+
+<Steps>
+  <Step title="Visit Sign-Up Page" icon="external-link">
+    Navigate to the Squbix sign-up page at `https://app.squbix.com/signup`.
+  </Step>
+  <Step title="Enter Details" icon="user">
+    Provide your email, full name, organization name, and create a strong password.
+    
+    <Callout kind="tip">
+      Use a business email for verification purposes.
+    </Callout>
+  </Step>
+  <Step title="Verify Email" icon="mail">
+    Check your inbox for the verification email from Squbix and click the confirmation link.
+  </Step>
+  <Step title="Complete Onboarding" icon="check-circle">
+    Log in and complete the short onboarding survey to access the dashboard.
+  </Step>
+</Steps>
+
+## Access the Initial Dashboard
+
+Once verified, log in to view your dashboard.
+
+<Tabs>
+  <Tab title="Web Browser" icon="globe">
+    Open `https://app.squbix.com/login` and enter your credentials.
+    
+    You will see the main dashboard with options for facility management and patient registration.
+  </Tab>
+  <Tab title="Mobile App" icon="smartphone">
+    Download the Squbix app from App Store or Google Play.
+    
+    Scan the QR code from your email or use the same login credentials.
+  </Tab>
+</Tabs>
+
+## Configure Your First Facility
+
+Set up your healthcare facility basics.
+
+<Steps>
+  <Step title="Add Facility" icon="building">
+    From the dashboard, click **Facilities** > **Add New**.
+    
+    Enter facility name, address, phone, and FHIR endpoint if applicable.
+  </Step>
+  <Step title="Set Roles & Permissions" icon="shield">
+    Assign role-based access: Admin, Clinician, Billing.
+    
+````json
+{
+  "facilityId": "fac_12345",
+  "roles": ["admin", "clinician"]
+}
+````
+
+  </Step>
+  <Step title="Enable Audit Logging" icon="file-text">
+    Toggle **Audit Logs** in facility settings for FHIR R4 compliance.
+  </Step>
+</Steps>
+
+## Register Your First Patient
+
+Perform an end-to-end patient registration.
+
+<Steps>
+  <Step title="Start Registration" icon="plus">
+    Select your facility, then click **Patients** > **New Registration**.
+  </Step>
+  <Step title="Enter Patient Details" icon="user-plus">
+    Fill in demographics: name, DOB, gender, contact info.
+    
+    Use FHIR-compliant fields for interoperability.
+  </Step>
+  <Step title="Review & Save" icon="check">
+    Preview the record, add initial notes, and save. Audit log captures all changes.
+  </Step>
+</Steps>
+
+<CodeGroup tabs="JavaScript,cURL">
+```javascript
+// Example FHIR Patient creation via API
+const patientData = {
+  resourceType: "Patient",
+  name: [{ text: "John Doe" }],
+  birthDate: "1980-01-01"
+};
+
+fetch("https://api.squbix.com/fhir/Patient", {
+  method: "POST",
+  headers: { "Authorization": "Bearer YOUR_API_KEY", "Content-Type": "application/fhir+json" },
+  body: JSON.stringify(patientData)
+});
+```
+```bash
+curl -X POST https://api.squbix.com/fhir/Patient \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/fhir+json" \
+  -d '{
+    "resourceType": "Patient",
+    "name": [{"text": "John Doe"}],
+    "birthDate": "1980-01-01"
+  }'
+```
+</CodeGroup>
+
+## Next Steps
+
+<Columns cols={2}>
+  <Card title="Explore Billing" icon="dollar-sign" href="/docs/billing">
+    Set up billing workflows and insurance integration.
+  </Card>
+  <Card title="FHIR Integration" icon="activity" href="/docs/fhir">
+    Connect external systems using FHIR R4 APIs.
+  </Card>
+  <Card title="Role Management" icon="users" href="/docs/roles">
+    Configure advanced RBAC for your team.
+  </Card>
+  <Card title="Audit Reports" icon="file-search" href="/docs/audits">
+    Review compliance and activity logs.
+  </Card>
+</Columns>
+
+<Callout kind="success" title="Congratulations!">
+You have successfully set up Squbix and registered your first patient. Dive into advanced features next.
+</Callout>

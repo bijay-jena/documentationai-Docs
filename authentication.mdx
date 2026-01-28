@@ -1,0 +1,174 @@
+---
+title: Authentication and Role-Based Access
+description: Understand how to securely log in, manage user roles, and ensure compliance with access controls in Squbix.
+---
+
+## Overview
+
+Squbix uses robust authentication mechanisms to secure access to your multi-facility patient registration system. You authenticate via secure login with optional multi-factor authentication (MFA), manage role-based permissions, switch between facilities seamlessly, and maintain compliance through comprehensive audit logging. All sessions comply with FHIR R4 standards for healthcare data security.
+
+<Callout kind="alert">
+  Always enable MFA for production environments. Never share API tokens or session keys.
+</Callout>
+
+## Login and Multi-Factor Authentication
+
+Log in to Squbix using your credentials. MFA adds an extra layer of security using TOTP codes from apps like Google Authenticator.
+
+<Steps>
+  <Step title="Access Login Page" icon="log-in">
+    Navigate to `https://dashboard.example.com/login`.
+  </Step>
+  <Step title="Enter Credentials">
+    Provide your email and password.
+  </Step>
+  <Step title="Complete MFA">
+    Scan the QR code with your authenticator app and enter the 6-digit code.
+  </Step>
+  <Step title="Access Dashboard">
+    You now have a secure session with facility-specific permissions.
+  </Step>
+</Steps>
+
+For API access, use token-based authentication.
+
+<ParamField header="Authorization" param-type="string" required="true">
+  Bearer token obtained from login endpoint.
+</ParamField>
+
+<ParamField header="X-Facility-ID" param-type="string" required="false">
+  Target facility identifier when switching contexts.
+</ParamField>
+
+## Authentication Methods
+
+Choose the method that fits your integration needs.
+
+<Tabs>
+  <Tab title="Interactive Login" icon="user">
+    Use the web dashboard for browser-based sessions.
+
+    <Request show-lines="false">
+      ```http
+      POST https://api.example.com/v1/auth/login
+      Content-Type: application/json
+
+      {
+        "email": "user@example.com",
+        "password": "secure-password"
+      }
+      ```
+    </Request>
+
+    <Response tabs="200">
+      ```json
+      {
+        "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+        "refresh_token": "def50200...",
+        "expires_in": 3600
+      }
+      ```
+    </Response>
+  </Tab>
+  <Tab title="API Token" icon="key">
+    Generate long-lived tokens for server-to-server communication.
+
+    ```javascript
+    const response = await fetch('https://api.example.com/v1/auth/tokens', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Basic ${btoa('client_id:client_secret')}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ scope: 'read:patients write:billing' })
+    });
+    ```
+  </Tab>
+</Tabs>
+
+## Defining User Roles and Permissions
+
+Squbix implements role-based access control (RBAC) with predefined roles tailored for healthcare workflows.
+
+| Role       | Permissions                          | Typical Users          |
+|------------|--------------------------------------|------------------------|
+| Admin     | Full access, user management        | Facility administrators |
+| Doctor    | View/edit clinical data             | Physicians            |
+| Nurse     | Patient registration, basic billing | Nursing staff         |
+| Viewer    | Read-only access                    | Auditors              |
+
+<Expandable title="Custom Role Creation" default-open="false">
+  Admins can define custom roles via the dashboard.
+
+  ```bash
+  curl -X POST https://api.example.com/v1/roles \
+    -H "Authorization: Bearer YOUR_TOKEN" \
+    -d '{
+      "name": "Billing Specialist",
+      "permissions": ["billing:write", "patients:read"]
+    }'
+  ```
+</Expandable>
+
+## Switching Between Facilities
+
+Multi-facility users switch contexts without re-authenticating.
+
+<Steps>
+  <Step title="Select Facility" icon="building">
+    Click the facility selector in the top navigation bar.
+  </Step>
+  <Step title="Choose from List">
+    Pick from your assigned facilities. Permissions update automatically.
+  </Step>
+  <Step title="Verify Context">
+    Check the facility indicator next to your username.
+  </Step>
+</Steps>
+
+## Audit Logging for Compliance
+
+Every action generates immutable audit logs for FHIR R4 compliance. Logs include user ID, role, facility, action, and timestamp.
+
+<Callout kind="info">
+  Retain logs for at least 7 years per healthcare regulations. Export via API for SIEM integration.
+</Callout>
+
+Query recent audits:
+
+<CodeGroup tabs="cURL,JavaScript">
+  ```bash
+  curl "https://api.example.com/v1/audits?userId=YOUR_USER_ID&limit=50" \
+    -H "Authorization: Bearer YOUR_TOKEN"
+  ```
+  ```javascript
+  const audits = await fetch('https://api.example.com/v1/audits?limit=50', {
+    headers: { 'Authorization': `Bearer ${token}` }
+  }).then(res => res.json());
+  ```
+</CodeGroup>
+
+<Response>
+  ```json
+  [
+    {
+      "id": "audit-123",
+      "user_id": "user-456",
+      "role": "Doctor",
+      "facility_id": "fac-789",
+      "action": "patient.create",
+      "timestamp": "2024-01-15T10:30:00Z",
+      "details": { "patient_id": "pat-101" }
+    }
+  ]
+  ```
+</Response>
+
+<Columns cols={2}>
+  <Card title="Next: Quickstart" icon="rocket" href="/quickstart">
+    Set up your first patient registration.
+  </Card>
+  <Card title="API Reference" icon="code" href="/introduction">
+    Explore full endpoints.
+  </Card>
+</Columns>

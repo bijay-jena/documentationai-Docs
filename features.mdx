@@ -1,0 +1,159 @@
+---
+title: Core Features and Workflows
+description: Explore Squbix's end-to-end capabilities for patient registration, billing, clinical documentation, and multi-facility management.
+---
+
+## Overview
+
+Squbix provides a comprehensive HMIS platform for healthcare facilities. You manage patient registration, billing, clinical documentation, and FHIR R4-compliant integrations seamlessly. Switch between multiple facilities from a single account with role-based access control and full audit logging.
+
+<Callout kind="info">
+Squbix ensures FHIR R4 compliance across all workflows, enabling secure data exchange with external systems.
+</Callout>
+
+## Key Features
+
+Discover the core capabilities that power your healthcare operations.
+
+<Columns cols={3}>
+  <Card title="Multi-Facility Management" icon="users" href="#multi-facility">
+    Switch facilities effortlessly and maintain unified patient records.
+  </Card>
+  <Card title="Patient Registration" icon="user-plus" href="#registration">
+    Streamlined onboarding with FHIR-compliant data capture.
+  </Card>
+  <Card title="Billing Workflows" icon="dollar-sign" href="#billing">
+    Automated invoicing and insurance processing.
+  </Card>
+</Columns>
+
+## Patient Registration Process
+
+Handle new patient intake efficiently with guided workflows.
+
+<Steps>
+  <Step title="Select Facility" icon="building">
+    Choose your facility from the dashboard. Multi-facility users see a dropdown selector.
+  </Step>
+  <Step title="Capture Demographics">
+    Enter patient details including name, DOB, and contact info. Validate against existing records to prevent duplicates.
+  </Step>
+  <Step title="FHIR Bundle Creation">
+````javascript
+// Example FHIR Patient resource creation
+const patient = {
+  resourceType: "Patient",
+  name: [{ family: "Doe", given: ["John"] }],
+  birthDate: "1980-01-01",
+  gender: "male"
+};
+````
+    Generate a FHIR Patient resource automatically.
+  </Step>
+  <Step title="Assign Roles & Save">
+    Set access levels and save. Audit logs capture all changes.
+  </Step>
+</Steps>
+
+## Billing and Financial Workflows
+
+Manage payments across different scenarios using flexible tools.
+
+<Tabs>
+  <Tab title="Inpatient Billing" icon="hospital">
+    Track room charges, procedures, and medications.
+    
+    <ParamField path="patientId" param-type="string" required="true">
+      Links charges to the patient record.
+    </ParamField>
+    
+    <ParamField body="amount" param-type="number" required="true">
+      Total billed amount in USD.
+    </ParamField>
+  </Tab>
+  <Tab title="Outpatient Billing" icon="stethoscope">
+    Process visit fees and prescriptions quickly.
+    
+````javascript
+// Submit outpatient claim
+await fetch("https://api.example.com/billing/outpatient", {
+  method: "POST",
+  headers: { "Authorization": "Bearer YOUR_TOKEN" },
+  body: JSON.stringify({
+    patientId: "12345",
+    services: [{ code: "99213", amount: 150 }]
+  })
+});
+````
+  </Tab>
+</Tabs>
+
+## Clinical Documentation Tools
+
+Document encounters with structured templates and real-time collaboration.
+
+<CodeGroup tabs="JavaScript,Python">
+```javascript
+// Create Observation resource
+const observation = {
+  resourceType: "Observation",
+  status: "final",
+  code: { text: "Blood Pressure" },
+  valueQuantity: { value: 120, unit: "mmHg" }
+};
+
+await fetch("https://api.example.com/Observation", {
+  method: "POST",
+  body: JSON.stringify(observation)
+});
+```
+```python
+# Create Observation resource
+observation = {
+    "resourceType": "Observation",
+    "status": "final",
+    "code": {"text": "Blood Pressure"},
+    "valueQuantity": {"value": 120, "unit": "mmHg"}
+}
+
+requests.post("https://api.example.com/Observation", json=observation)
+```
+</CodeGroup>
+
+## FHIR R4 Integration Basics
+
+Integrate Squbix with external systems using standard FHIR R4 endpoints.
+
+```mermaid
+sequenceDiagram
+    Client->>Squbix: POST /Patient
+    Squbix->>Database: Store FHIR Bundle
+    Squbix->>Client: 201 Created
+    Client->>Squbix: GET /Patient/{id}
+    Squbix->>Client: FHIR Patient Resource
+```
+
+<Expandable title="Advanced FHIR Search" default-open="false">
+Use FHIR search parameters for queries:
+
+<ResponseField name="patients" field-type="array" required="true">
+  Array of Patient resources matching criteria.
+</ResponseField>
+
+Example: `GET https://api.example.com/Patient?family=Doe&gender=male`
+</Expandable>
+
+<Callout kind="tip">
+Test integrations in the Squbix sandbox at `https://api.example.com/sandbox`.
+</Callout>
+
+## Next Steps
+
+<Columns cols={2}>
+  <Card title="API Reference" icon="code" href="/authentication">
+    Dive into full FHIR endpoints and authentication.
+  </Card>
+  <Card title="Multi-Facility Setup" icon="settings" href="/configuration">
+    Configure facilities and roles.
+  </Card>
+</Columns>
